@@ -10,10 +10,12 @@ struct MessageText {
     private static let pattern = try! NSRegularExpression(
         pattern: #"<@!?(\d+)>|<@&(\d+)>|<#(\d+)>|<a?:(\w+):(\d+)>"#)
 
+    @MainActor
     static func segments(_ message: Message, context: ServerContext) -> [Segment] {
         segments(message.content, mentions: message.mentions, context: context)
     }
 
+    @MainActor
     static func segments(_ content: String, mentions: [ChatUser], context: ServerContext) -> [Segment] {
         let ns = content as NSString
         var out: [Segment] = []
