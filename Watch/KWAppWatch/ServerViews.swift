@@ -154,7 +154,11 @@ struct ChannelListView: View {
             list.sorted { ($0.position ?? 0, $0.id) < ($1.position ?? 0, $1.id) }
         }
         var out: [(String?, [Channel])] = []
-        let loose = sorted(text.filter { $0.parentId == nil || !categories.contains(where: { c in c.id == $0.parentId }) })
+        let categoryIds = Set(categories.map(\.id))
+        let loose = sorted(text.filter { channel in
+            guard let parent = channel.parentId else { return true }
+            return !categoryIds.contains(parent)
+        })
         if !loose.isEmpty { out.append((nil, loose)) }
         for category in categories {
             let inside = sorted(text.filter { $0.parentId == category.id })
