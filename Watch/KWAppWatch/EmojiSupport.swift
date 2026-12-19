@@ -25,10 +25,11 @@ final class EmojiImages: ObservableObject {
         }
     }
 
+    /// 文字に混ぜた時に height ポイントの高さで描かれるよう、画像の scale を設定する
+    /// (watchOSには画像を描き直すAPIが無いので、画素はそのままで表示の大きさだけ変える)
     private static func resized(_ image: UIImage, height: CGFloat) -> UIImage {
-        let scale = height / max(image.size.height, 1)
-        let size = CGSize(width: image.size.width * scale, height: height)
-        return UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+        guard let cg = image.cgImage else { return image }
+        return UIImage(cgImage: cg, scale: max(CGFloat(cg.height) / height, 1), orientation: .up)
     }
 }
 
