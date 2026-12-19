@@ -1,0 +1,39 @@
+name: Build
+
+# 署名なしでコンパイルだけ確かめる(Secrets不要)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        env:
+          APPLE_TEAM_ID: ""
+          APP_BUNDLE_ID: com.example.app
+        run: xcodegen generate
+
+      - name: Build (watchOS simulator)
+        run: |
+          xcodebuild build -scheme KWAppWatch -destination 'generic/platform=watchOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|warning: .*Sendable|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Build (iOS simulator)
+        run: |
+          xcodebuild build -scheme KWApp -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build-ios.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build-ios.log
